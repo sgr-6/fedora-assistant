@@ -1,4 +1,4 @@
-"""The "brain": a small offline language model (Qwen2.5 1.5B, CPU only) that
+"""The "brain": a small offline language model (Qwen2.5 1.5B) that
 turns any sentence the built-in phrasings don't know into phrasings they do.
 
     "it's way too loud in here"      -> ["volume down"]
@@ -9,6 +9,11 @@ It never runs anything itself: its output goes through the normal command
 parser, so it can only ask for things Fedora already knows how to do (power
 commands still ask first). llama-server runs as a child process only while
 the brain is on; turning it off frees its memory (about 1.5 GB).
+
+It runs on the CPU and leaves the GPU asleep, unless brain_gpu in
+config.toml says otherwise: "on" offloads the model to the GPU (an NVIDIA
+card through a CUDA or Vulkan build of llama.cpp), "ac" does that only while
+the laptop is plugged in. With no usable GPU it falls back to the CPU.
 """
 from __future__ import annotations
 
@@ -113,14 +118,48 @@ def build_catalog(commands) -> str:
     return "\n".join(lines)
 
 
+GPU_MODES = ("off", "on", "ac")
+
+
+def parse_devices(text: str) -> list[tuple[str, str]]:
+    """Devices from `llama-server --list-devices`, e.g.
+    "  Vulkan1: NVIDIA GeForce RTX 3050 Laptop GPU (4096 MiB, 3900 MiB free)"."""
+    devs, seen = [], False
+    for line in text.splitlines():
+        if line.strip().lower().startswith("available devices"):
+            seen = True
+            continue
+        m = re.match(r"^\s+([A-Za-z]+\d+):\s+(.+)$", line)
+        if seen and m:
+            devs.append((m.group(1), m.group(2).strip()))
+    return devs
+
+
+def pick_device(devs: list[tuple[str, str]]) -> tuple[str, str] | None:
+    """Prefer the NVIDIA GPU (a hybrid laptop also lists its Intel iGPU)."""
+    for d in devs:
+        if "nvidia" in d[1].lower():
+            return d
+    return devs[0] if devs else None
+
+
 class Brain:
-    def __init__(self, log=print, model: str = "", server: str = "", threads: int = 0):
+    def __init__(self, log=print, model: str = "", server: str = "", threads: int = 0,
+                 gpu: str = "off", gpu_layers: int = 99):
         # brain_model / brain_server in config.toml: full paths (they may be on
         # an external drive), or a file name in ~/.local/share/fedora-assistant/models/.
         m = Path(model or DEFAULT_MODEL).expanduser()
         self.model = m if m.is_absolute() else config.DATA_DIR / "models" / m
         self.server = Path(server).expanduser() if server else None
         self.threads = threads
+        # brain_gpu: "off" keeps the model on the CPU and the GPU asleep;
+        # "on" offloads it to the GPU (needs a CUDA or Vulkan build of
+        # llama.cpp); "ac" uses the GPU only while the laptop is plugged in.
+        self.gpu = gpu if gpu in GPU_MODES else "off"
+        self.gpu_layers = max(1, int(gpu_layers or 99))
+        self.device: tuple[str, str] | None = None   # the GPU in use, None = CPU
+        self._devices: dict[str, list[tuple[str, str]]] = {}
+        self._gpu_failed = False   # the GPU start crashed once: stay on the CPU
         self.log = log
         self.proc: subprocess.Popen | None = None
         self.lock = threading.Lock()
@@ -133,6 +172,67 @@ class Brain:
         if self.server:
             return str(self.server) if os.access(self.server, os.X_OK) else None
         return shutil.which("llama-server")
+
+    def gpu_devices(self) -> list[tuple[str, str]]:
+        """GPUs this llama.cpp build can use (cached per program)."""
+        server = self.server_path()
+        if not server:
+            return []
+        if server not in self._devices:
+            try:
+                r = subprocess.run([server, "--list-devices"], capture_output=True, text=True, timeout=30)
+                self._devices[server] = parse_devices(r.stdout + r.stderr)
+            except (OSError, subprocess.TimeoutExpired) as e:
+                self.log(f"brain: could not list GPUs: {e!r}")
+                self._devices[server] = []
+        return self._devices[server]
+
+    def wanted_device(self, on_ac: bool | None = None) -> tuple[str, str] | None:
+        if self.gpu == "off" or self._gpu_failed:
+            return None
+        if self.gpu == "ac":
+            if on_ac is None:
+                from .system import on_ac as _on_ac
+                on_ac = _on_ac()
+            if not on_ac:
+                return None
+        dev = pick_device(self.gpu_devices())
+        if dev is None:
+            self.log("brain: no GPU in this llama.cpp build (CUDA or Vulkan needed); using the CPU")
+        return dev
+
+    def command(self, device: tuple[str, str] | None) -> tuple[list[str], dict]:
+        env = dict(os.environ)
+        # 4 threads measured as fast as 6 here, and leaves the rest free.
+        threads = self.threads or max(2, min(4, (os.cpu_count() or 4) // 2))
+        if device:
+            offload = ["-ngl", str(self.gpu_layers), "--device", device[0]]
+        else:
+            # CPU only: never touch the NVIDIA GPU (or any GPU).
+            env.update({"CUDA_VISIBLE_DEVICES": "", "GGML_VK_VISIBLE_DEVICES": "",
+                        "HIP_VISIBLE_DEVICES": ""})
+            offload = ["-ngl", "0", "--device", "none"]
+        # Small context, one slot, little prompt cache: keeps memory near
+        # the model's own size. --no-mmap reads the model into RAM once
+        # (faster than paging it from an NTFS drive).
+        cmd = [self.server_path(), "-m", str(self.model), "--host", "127.0.0.1", "--port", str(PORT),
+               "-c", "3072", "-t", str(threads), "-tb", str(os.cpu_count() or threads),
+               *offload, "-np", "1", "-cram", "256", "-b", "512", "-ub", "256",
+               "--no-webui", "--log-disable"]
+        return cmd, env
+
+    def where(self) -> str:
+        """Where the model runs, for status answers."""
+        return f"the GPU ({self.device[1].split(' (')[0]})" if self.device else "the CPU"
+
+    def power_changed(self, on_ac: bool):
+        """brain_gpu = "ac": move the model between GPU and CPU on plug/unplug."""
+        if self.gpu != "ac" or not self.proc or self.proc.poll() is not None:
+            return
+        if self.wanted_device(on_ac) != self.device:
+            self.log(f"brain: {'on AC, moving to the GPU' if on_ac else 'on battery, moving to the CPU'}")
+            self.stop()
+            self.start(on_ac=on_ac)
 
     def _mount(self):
         """The model may live on a drive that is only mounted on demand
@@ -186,7 +286,7 @@ class Brain:
             pass
         return 0
 
-    def start(self, catalog: str | None = None):
+    def start(self, catalog: str | None = None, on_ac: bool | None = None):
         if catalog is not None:
             self.catalog = catalog
         ok, why = self.available()
@@ -197,23 +297,13 @@ class Brain:
         with self.lock:
             if self.proc and self.proc.poll() is None:
                 return
-            env = dict(os.environ)
-            # CPU only: never touch the NVIDIA GPU (or any GPU).
-            env.update({"CUDA_VISIBLE_DEVICES": "", "GGML_VK_VISIBLE_DEVICES": "",
-                        "HIP_VISIBLE_DEVICES": ""})
-            # 4 threads measured as fast as 6 here, and leaves the rest free.
-            threads = self.threads or max(2, min(4, (os.cpu_count() or 4) // 2))
-            # Small context, one slot, little prompt cache: keeps memory near
-            # the model's own size. --no-mmap reads the model into RAM once
-            # (faster than paging it from an NTFS drive).
-            cmd = [self.server_path(), "-m", str(self.model), "--host", "127.0.0.1", "--port", str(PORT),
-                   "-c", "3072", "-t", str(threads), "-tb", str(os.cpu_count() or threads),
-                   "-ngl", "0", "--device", "none", "-np", "1", "-cram", "256", "-b", "512", "-ub", "256",
-                   "--no-webui", "--log-disable"]
+            self.device = self.wanted_device(on_ac)
+            cmd, env = self.command(self.device)
             self.proc = subprocess.Popen(cmd, env=env, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
                                          start_new_session=True)
             self.ready = False
-            self.log(f"brain starting: {self.model.name} (pid {self.proc.pid}, {threads} threads)")
+            self.log(f"brain starting: {self.model.name} (pid {self.proc.pid}, on {self.where()}, "
+                     f"{cmd[cmd.index('-t') + 1]} threads)")
         threading.Thread(target=self._warm, daemon=True).start()
 
     def stop(self):
@@ -239,7 +329,16 @@ class Brain:
         is cached and real requests only process the new words."""
         end = time.time() + 120
         while time.time() < end:
-            if not self.proc or self.proc.poll() is not None:
+            proc = self.proc
+            if not proc:
+                return                      # stopped on purpose
+            if proc.poll() is not None:
+                if self.device:
+                    # Out of video memory, a driver mismatch…: use the CPU.
+                    self.log(f"brain: llama-server exited on the GPU (code {proc.returncode}); "
+                             "falling back to the CPU")
+                    self._gpu_failed = True
+                    self.start()
                 return
             if self._up():
                 break

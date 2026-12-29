@@ -27,6 +27,8 @@ DEFAULTS = {
     "brain_threads": 0,            # CPU threads for smart mode (0 = automatic)
     "brain_model": "",             # smart mode model (.gguf): full path or file name in the models folder
     "brain_server": "",            # llama-server program: full path ("" = the installed one)
+    "brain_gpu": "off",            # off (CPU, GPU stays asleep) | on (offload to the GPU) | ac (GPU only when plugged in)
+    "brain_gpu_layers": 99,        # model layers on the GPU when brain_gpu is on (99 = all)
     "duck_volume": 0.3,            # other audio drops to this while listening (0 = off)
     "speak": "answers",            # answers | always | never
     "chimes": True,

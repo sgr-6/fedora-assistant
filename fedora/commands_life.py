@@ -815,6 +815,9 @@ def brain_status(ctx):
     if not brain.ready:
         return Result(show="smart mode starting…", say="Smart mode is still starting.")
     mb = brain.ram_mb()
+    if brain.device:
+        return Result(show=f"smart mode on · {brain.where()} · {mb} MB RAM",
+                      say=f"Smart mode is on, running on {brain.where().split(' (')[0]}.")
     return Result(show=f"smart mode on · {mb} MB", say=f"Smart mode is on, using {mb} megabytes.")
 
 

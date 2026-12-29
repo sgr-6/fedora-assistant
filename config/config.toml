@@ -26,3 +26,11 @@ search_url = "https://www.google.com/search?q={}"
 brain_model = ""           # full path to a .gguf, or a file name in ~/.local/share/fedora-assistant/models/
 brain_server = ""          # full path to llama-server ("" = the installed llama-cpp)
 brain_threads = 0          # 0 = automatic
+# GPU offload (NVIDIA through a CUDA or Vulkan build of llama.cpp):
+#   "off" = CPU only, the GPU stays asleep (default, best for battery)
+#   "on"  = run the model on the GPU
+#   "ac"  = GPU while plugged in, CPU on battery (switches live)
+# With no usable GPU it falls back to the CPU. Check what your build sees:
+#   llama-server --list-devices
+brain_gpu = "off"
+brain_gpu_layers = 99      # layers on the GPU (99 = all; lower it if VRAM is short)

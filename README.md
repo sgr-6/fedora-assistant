@@ -10,7 +10,7 @@ I built Fedora from scratch with Claude Code and released it under the [MIT Lice
 
 - **Two-stage offline speech recognition:** a Vosk grammar built from every command phrase hears the wake word and the command in one pass; Whisper (base.en, int8) takes over for dictation, search and anything Vosk isn't sure about.
 - **Smart mode with a local LLM:** Qwen2.5 1.5B on llama.cpp, listening only on 127.0.0.1, turns free-form sentences ("I can't see a thing", "do the same for chrome") into commands or answers short questions. It never runs anything itself: its answer goes through the same command parser, and power actions still ask first. One voice command frees its 1.9 GB of memory.
-- **Hybrid-graphics aware:** on laptops with an NVIDIA GPU (developed on an RTX 3050), the model deliberately runs on the CPU so the discrete GPU stays asleep and battery life holds up.
+- **NVIDIA GPU offload, your choice:** by default the model runs on the CPU, so on a hybrid-graphics laptop (developed on an RTX 3050) the discrete GPU stays asleep and battery life holds up. Set `brain_gpu = "on"` to run it on the NVIDIA GPU through a CUDA or Vulkan build of llama.cpp, or `"ac"` to use the GPU only while plugged in and move back to the CPU the moment you unplug. Fedora picks the NVIDIA card over the integrated GPU, and falls back to the CPU if the build has no GPU or the GPU start fails.
 - **Deep GNOME and Hyprland integration:** a custom GNOME Shell extension exposes a D-Bus service for window control, screenshots and typing, which GNOME on Wayland blocks for other programs. On Hyprland it drives `hyprctl`, with a Quickshell overlay and a Waybar microphone toggle.
 - **Natural conversation:** several commands in one sentence, follow-ups without the wake word, "again", "undo", "no, I meant ...", and routines such as "work mode" and "good night".
 - **Safe by design:** destructive actions ask first, power-off has a spoken countdown you can cancel, and the microphone closes whenever the screen locks.
@@ -20,7 +20,7 @@ I built Fedora from scratch with Claude Code and released it under the [MIT Lice
 | --- | --- |
 | Code | About 7,500 lines of Python, a GNOME Shell extension, Quickshell and Waybar widgets |
 | Speech | Vosk (grammar recognition), Whisper base.en (int8), Piper text-to-speech |
-| Language model | Qwen2.5 1.5B through llama.cpp, local and CPU only |
+| Language model | Qwen2.5 1.5B through llama.cpp, fully local; CPU by default, optional NVIDIA GPU offload (CUDA or Vulkan) |
 | Desktops | GNOME on Wayland, Hyprland |
 
 ## Try it
@@ -61,12 +61,13 @@ While Fedora listens, music in media players is paused and resumes afterwards (u
 
 Everyday phrasings work directly ("could you please open files", "it's too loud", "would you mind closing this window", "lock my computer"); `tests/sentences*.txt` hold 420+ such sentences, scored by `python tests/check_sentences.py` (add `--brain` to include smart mode). `python tests/stress.py 3000` wraps them in thousands of random polite openings, endings and joined pairs and reports accuracy and speed (99.9 %, under 1 ms each). `python tests/replay.py some.wav` plays a 16 kHz mono recording through the real listening loop with every action switched off, to check timing problems.
 
-Anything no phrasing fits goes to **smart mode**: a small offline language model (Qwen2.5 1.5B, CPU only) that rewrites the sentence into commands Fedora knows ("I can't see a thing" → brightness up, "do the same for chrome" → minimize chrome), or answers a short question. It never runs anything by itself: its answer goes through the same command parser, and power commands still ask first. It is used only after a wake word or push-to-talk, never on follow-up chatter.
+Anything no phrasing fits goes to **smart mode**: a small offline language model (Qwen2.5 1.5B, on the CPU or an NVIDIA GPU) that rewrites the sentence into commands Fedora knows ("I can't see a thing" → brightness up, "do the same for chrome" → minimize chrome), or answers a short question. It never runs anything by itself: its answer goes through the same command parser, and power commands still ask first. It is used only after a wake word or push-to-talk, never on follow-up chatter.
 
 - On / off: say "turn smart mode on / off", or `fedora-ctl brain on|off|status`. Off frees its memory (about 1.9 GB).
 - Where it lives: `brain_model` and `brain_server` in `config.toml` (full paths; they may be on another drive, which Fedora mounts by its label when needed).
 - Fully offline: the model runs on this computer and only listens on 127.0.0.1; nothing is sent anywhere. (Only weather, YouTube and web search use the internet, as before.)
 - Runner: the official llama.cpp CPU build (`llama-server`), or the `llama-cpp` package.
+- GPU: `brain_gpu` in `config.toml` is `"off"` (default: CPU only, the GPU is never touched), `"on"` (all layers on the GPU; `brain_gpu_layers` lowers that if video memory is short) or `"ac"` (GPU on AC power, CPU on battery, switching live). It needs a CUDA or Vulkan build of `llama-server`; `llama-server --list-devices` shows which GPUs a build can use. With no usable GPU, or if the GPU start crashes, smart mode carries on on the CPU. "Is smart mode on" says where it is running. `python tests/check_gpu.py` checks this choice without a GPU.
 
 ## Listening modes
 

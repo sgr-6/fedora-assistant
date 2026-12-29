@@ -146,7 +146,9 @@ class Assistant:
         self.rec = self._recognizer()
         # Smart mode: the small language model for sentences no phrasing fits.
         self.brain = Brain(log=log, model=self.cfg.get("brain_model", ""), server=self.cfg.get("brain_server", ""),
-                           threads=int(self.cfg.get("brain_threads", 0)))
+                           threads=int(self.cfg.get("brain_threads", 0)),
+                           gpu=str(self.cfg.get("brain_gpu", "off")).lower(),
+                           gpu_layers=int(self.cfg.get("brain_gpu_layers", 99)))
         self.ctx.brain = self.brain
         self.brain.start(build_catalog(COMMANDS))
 
@@ -300,6 +302,9 @@ class Assistant:
         if kind == "power":
             self.on_ac = arg
             self._publish_mode()
+            if self.brain.gpu == "ac":
+                # Restarting the model takes a few seconds: not on this thread.
+                threading.Thread(target=self.brain.power_changed, args=(bool(arg),), daemon=True).start()
             return None
         if kind == "lock":
             self.locked = arg
@@ -335,7 +340,7 @@ class Assistant:
                     "whisper": bool(self.whisper), "phrases": len(self.engine.phrases),
                     "apps": len(self.engine.apps), "timers": len(self.timers.items),
                     "smart_mode": self.brain.enabled, "smart_ready": self.brain.ready,
-                    "smart_ram_mb": self.brain.ram_mb()}
+                    "smart_ram_mb": self.brain.ram_mb(), "smart_device": self.brain.where()}
         if kind == "brain":
             if arg in ("on", "off"):
                 if arg == "on":
@@ -344,7 +349,7 @@ class Assistant:
                         return {"ok": False, "error": why}
                 self.brain.set_enabled(arg == "on")
             return {"ok": True, "smart_mode": self.brain.enabled, "ready": self.brain.ready,
-                    "ram_mb": self.brain.ram_mb()}
+                    "ram_mb": self.brain.ram_mb(), "device": self.brain.where()}
         raise ValueError(kind)
 
     # ------------------------------------------------------------ listening states
