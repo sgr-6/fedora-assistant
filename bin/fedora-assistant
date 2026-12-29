@@ -1,0 +1,5 @@
+#!/bin/sh
+# The Fedora voice assistant service (run by systemd: fedora-assistant.service).
+REPO="$(dirname "$(dirname "$(readlink -f "$0")")")"
+PY="${XDG_DATA_HOME:-$HOME/.local/share}/fedora-assistant/venv/bin/python"
+exec "$PY" -u -c 'import sys; sys.path.insert(0, sys.argv.pop(1)); from fedora.daemon import main; main()' "$REPO" "$@"

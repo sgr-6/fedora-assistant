@@ -1,0 +1,203 @@
+# Natural sentences and the commands they should run (comma-separated).
+# `fedora-ctl` is not needed: run  python tests/check_sentences.py  (add --brain to use smart mode).
+# A line with "-" expects nothing (chatter that must not do anything).
+
+# --- apps
+open brave | open_app
+can you open up the file manager | open_app
+launch chrome for me | open_app
+fire up the terminal | open_app
+i need the calculator | open_app
+start vs code | open_app
+get rid of brave | close_app
+quit chrome | close_app
+shut down brave | close_app
+switch over to chrome | switch_app
+bring up files | switch_app
+take me to the browser | switch_app
+
+# --- windows
+close this window | close_window
+close it | close_window
+make this window full screen | fullscreen
+make it bigger | maximize
+maximize this | maximize
+shrink it back | restore
+hide this window | minimize
+minimise it | minimize
+put this on the left side | snap
+move it to the right half | snap
+move this window to workspace three | move_to_ws
+throw this onto the second desktop | move_to_ws
+send chrome to workspace four | move_to_ws
+minimize youtube music | minimize_app
+show me the desktop | show_desktop
+bring all my windows back | restore_all
+keep this window on top | on_top
+center this window | center
+
+# --- workspaces
+go to workspace two | goto_ws
+switch to the third workspace | goto_ws
+next workspace | next_ws
+go to the previous desktop | prev_ws
+show me all my windows | overview
+show me my apps | show_apps
+hide the apps | hide_overview
+take me back to my workspace | hide_overview
+give me an empty workspace | empty_ws
+
+# --- volume
+turn it up | vol_up
+louder please | vol_up
+turn the volume down a bit | vol_down
+it's too loud | vol_down
+i can't hear anything | vol_up
+set the volume to forty percent | vol_set
+volume fifty | vol_set
+mute | mute
+silence the sound | mute
+unmute the sound | unmute
+turn off the microphone | mic_mute
+play the sound on my speaker | audio_output
+switch audio to the laptop speakers | audio_output
+
+# --- brightness
+brightness up | bright_up
+make the screen brighter | bright_up
+it's too dark | bright_up
+dim the screen | bright_down
+the screen is too bright | bright_down
+set brightness to seventy | bright_set
+
+# --- media
+play some music | play
+pause the music | pause
+stop the song | pause
+skip this song | next_track
+next song please | next_track
+go back to the previous song | prev_track
+what song is this | now_playing
+who is singing | now_playing
+skip ahead thirty seconds | seek_fwd
+rewind a bit | seek_back
+play believer on youtube | youtube
+put on shape of you on youtube music | youtube_music
+
+# --- network
+turn the wifi off | wifi_off
+switch on wifi | wifi_on
+turn on bluetooth | bt_on
+disable bluetooth | bt_off
+connect my realme buds | bt_connect
+am i connected to the internet | online
+what wifi am i on | network_name
+airplane mode on | airplane_on
+
+# --- screenshots
+take a screenshot | shot_full
+screenshot this window | shot_window
+grab part of the screen | shot_area
+take a screenshot in five seconds | shot_delay
+
+# --- power
+lock the screen | lock
+lock my computer | lock
+put the computer to sleep | suspend
+restart the laptop | reboot
+shut down the computer | poweroff
+log me out | logout
+battery saver mode | power_mode
+switch to performance mode | power_mode
+turn off the display | screen_off
+
+# --- system
+set the fan to quiet | fan_mode
+how fast is the fan | fan_status
+turn on night light | night_on
+turn off night light | night_off
+do not disturb on | dnd_on
+switch to dark mode | dark
+keep the screen awake | awake_on
+
+# --- info
+how much battery do i have | battery
+how much charge is left | battery
+what time is it | time
+what's the date today | date
+what day is it | date
+how hot is the laptop | temp
+how much disk space is left | disk
+how much ram am i using | ram
+what's the weather like | weather
+is it going to be hot in mumbai | weather_in
+what's twenty five times four | calc
+how much is fifteen percent of two thousand | calc
+convert ten kilometers to miles | convert
+what is using the cpu | top_cpu
+why is my laptop so slow | top_cpu
+what's eating my memory | top_mem
+how healthy is my battery | battery_health
+check for updates | updates
+empty the trash | empty_trash
+
+# --- timers and helpers
+set a timer for ten minutes | timer
+remind me in twenty minutes to drink water | remind
+wake me up at seven thirty | alarm
+set an alarm for six am | alarm
+start the stopwatch | stopwatch_start
+how many days until christmas | days_until
+how do you spell necessary | spell
+
+# --- typing
+type hello how are you | type
+search for best laptops under fifty thousand | search
+start dictation | dictation
+
+# --- files and notes
+open my resume file | open_file
+find the file called budget | find_file
+open the latest download | latest_download
+take a note that the meeting is at five | note
+remember to buy milk | note
+what was my last note | read_note
+
+# --- keys and tabs
+open a new tab | new_tab
+close this tab | close_tab
+reload the page | reload
+zoom in | zoom_in
+copy that | copy
+paste it | paste
+scroll down | scroll_down
+
+# --- context
+do the same for chrome | same_for
+no i meant workspace three | correction
+what did you just do | what_did
+go back to where i was | switch_back
+do it again | again
+undo that | undo
+more | more
+
+# --- two at once
+open files and go to workspace two | open_app,goto_ws
+mute and lock the screen | mute,lock
+volume thirty then next song | vol_set,next_track
+
+# --- chatter (must do nothing)
+yeah i told him that yesterday | -
+the meeting went really well | -
+i'm going to grab some food | -
+
+# --- harder (smart mode)
+i can't see a thing on this screen | bright_up
+chuck chrome onto the third desktop | move_to_ws
+it's way too quiet in here | vol_up
+could you make everything a little less noisy | vol_down
+i'm heading to bed now | lock
+i want to see what's in my downloads | open_folder
+is it going to be hot in mumbai | weather_in
+what's the capital of japan | brain_reply
+my friend was saying the movie was great | -

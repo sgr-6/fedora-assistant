@@ -1,0 +1,18 @@
+[Unit]
+Description=Fedora offline voice assistant
+Documentation=file://%h/Projects/fedora-assistant/README.md
+PartOf=graphical-session.target
+After=graphical-session.target pipewire.service wireplumber.service
+
+[Service]
+Type=simple
+ExecStart=%h/Projects/fedora-assistant/bin/fedora-assistant
+Restart=on-failure
+RestartSec=3
+Nice=5
+MemoryMax=1500M
+# Keep the CPU use of always-on listening modest.
+CPUWeight=50
+
+[Install]
+WantedBy=graphical-session.target

@@ -1,0 +1,7 @@
+{
+  "uuid": "fedora-voice@sagar.local",
+  "name": "Fedora Voice",
+  "description": "Desktop side of the offline Fedora voice assistant (~/Projects/fedora-assistant): window, app and workspace control over a private session D-Bus interface, a black-and-white listening indicator and a top-bar mode menu. It never listens to the microphone itself.",
+  "shell-version": ["50"],
+  "version": 2
+}

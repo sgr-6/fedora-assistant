@@ -1,0 +1,16 @@
+# Python
+__pycache__/
+*.pyc
+.venv/
+venv/
+
+# Speech and language models, recordings (installed under ~/.local/share)
+models/
+*.gguf
+*.onnx
+*.wav
+
+# OS and editor files
+.DS_Store
+.vscode/
+.idea/

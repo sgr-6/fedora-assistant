@@ -1,0 +1,5 @@
+#!/bin/sh
+# Control the Fedora voice assistant (see: fedora-ctl --help).
+REPO="$(dirname "$(dirname "$(readlink -f "$0")")")"
+PY="${XDG_DATA_HOME:-$HOME/.local/share}/fedora-assistant/venv/bin/python"
+exec "$PY" -c 'import sys; sys.path.insert(0, sys.argv.pop(1)); from fedora.ctl import main; sys.exit(main())' "$REPO" "$@"

@@ -1,0 +1,26 @@
+# Routines: one phrase runs several commands, in order.
+# Each step is a normal Fedora command. Power-off/reboot/log out are not allowed here.
+
+[routine.work_mode]
+phrases = ["work mode", "start work", "let's work"]
+name = "work mode"
+steps = [
+  "open visual studio code",
+  "open google chrome and move it to workspace two",
+  "go to workspace one",
+  "do not disturb on",
+  "fan quiet",
+]
+say = "Work mode is ready."
+
+[routine.movie_mode]
+phrases = ["movie mode", "movie time"]
+name = "movie mode"
+steps = ["brightness eighty", "volume sixty", "do not disturb on", "keep the screen awake"]
+say = "Enjoy the movie."
+
+[routine.good_night]
+phrases = ["good night", "goodnight"]
+name = "good night"
+steps = ["pause", "night light on", "stop keeping the screen awake", "lock the screen"]
+say = "Good night."

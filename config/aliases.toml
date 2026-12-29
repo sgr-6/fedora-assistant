@@ -1,0 +1,42 @@
+# Extra names Fedora understands. Say them exactly like this.
+# "Fedora, call google chrome browser" adds a line here by voice.
+
+[apps]   # spoken name = desktop file id (without .desktop)
+"terminal" = "kitty"
+"browser" = "google-chrome"
+"web browser" = "google-chrome"
+"brave" = "brave-browser"
+"file manager" = "org.gnome.Nautilus"
+"my files" = "org.gnome.Nautilus"
+"editor" = "org.gnome.TextEditor"
+"notepad" = "org.gnome.TextEditor"
+"code" = "com.microsoft.VSCode"
+"vs code" = "com.microsoft.VSCode"
+"task manager" = "org.gnome.SystemMonitor"
+"word" = "libreoffice-writer"
+"excel" = "libreoffice-calc"
+"spreadsheet" = "libreoffice-calc"
+"powerpoint" = "libreoffice-impress"
+"pdf viewer" = "org.gnome.Papers"
+"videos" = "org.gnome.Showtime"
+"music" = "brave-cinhimbnkkaeohfgghhklpknlkffjgod-Default"
+"whatsapp" = "brave-hnpfjngllnobngcgfapefoaidbinmjnm-Default"
+"sound settings" = "org.pulseaudio.pavucontrol"
+
+[sites]  # "open <name>" when no app has that name
+"github" = "https://github.com"
+"gmail" = "https://mail.google.com"
+"google" = "https://www.google.com"
+"wikipedia" = "https://en.wikipedia.org"
+"chat gpt" = "https://chatgpt.com"
+
+[devices]  # spoken name = Bluetooth device name (as paired) or MAC
+"headphones" = "My Earbuds"
+"earbuds" = "My Earbuds"
+"buds" = "My Earbuds"
+"speaker" = "My Speaker"
+"phone" = "My Phone"
+
+[networks]  # spoken name = saved Wi-Fi connection name
+"home" = "MyHomeWiFi"
+"hotspot" = "MyPhoneHotspot"

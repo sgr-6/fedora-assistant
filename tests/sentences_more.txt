@@ -1,0 +1,325 @@
+# More everyday sentences: said | expected command names ("-" = nothing).
+# Built-in phrasings should get all of these without smart mode.
+
+# --- apps
+could you open up the files app for me | open_app
+fire up brave please | open_app
+i need the terminal | open_app
+can you launch settings | open_app
+get me the text editor | open_app
+open brave and also open files | open_app, open_app
+please close brave | close_app
+shut down brave | close_app
+close brave browser | close_app
+quit brave | close_app
+exit brave | close_app
+i'm done with brave close it | close_app
+switch over to brave | switch_app
+take me to files | switch_app
+bring brave to the front | switch_app
+go back to the terminal | switch_app
+brave is frozen | force_quit
+force quit brave | force_quit
+brave is not responding | force_quit
+kill the brave process | force_quit
+
+# --- many windows
+close all apps | close_all
+close all the windows | close_all
+close everything | close_all
+shut all the apps | close_all
+get rid of all the windows | close_all
+close all the other windows | close_others
+close everything except this one | close_others
+keep only this window open | close_others
+what app is this | window_name
+which window is this | window_name
+what am i looking at | window_name
+what apps are open | count_windows
+which apps are open | count_windows
+how many windows are open | count_windows
+what is running | count_windows
+
+# --- windows
+minimize this | minimize
+hide this window | minimize
+tuck this away | minimize
+make this full screen | fullscreen
+maximize this window | maximize
+make it bigger | maximize
+make this window smaller | restore
+put this on the left | snap
+snap it to the right side | snap
+move this to workspace three | move_to_ws
+send this window to desktop two | move_to_ws
+throw brave onto workspace four | move_to_ws
+go to workspace two | goto_ws
+switch to the third workspace | goto_ws
+take me to desktop one | goto_ws
+next workspace | next_ws
+go to the previous desktop | prev_ws
+show me the desktop | show_desktop
+hide everything | show_desktop
+bring all my windows back | restore_all
+close this window | close_window
+get rid of this | close_window
+center this window | center
+keep this on top | on_top
+
+# --- volume and sound
+turn it up | vol_up
+make it louder | vol_up
+volume up a bit | vol_up
+turn the volume up a little | vol_up
+louder please | vol_up
+turn it down | vol_down
+make it quieter | vol_down
+lower the volume | vol_down
+volume down a little bit please | vol_down
+set the volume to forty | vol_set
+volume fifty percent | vol_set
+put the volume at thirty | vol_set
+max volume | vol_max
+turn the volume all the way up | vol_max
+mute | mute
+mute the sound | mute
+silence | mute
+unmute | unmute
+turn the sound back on | unmute
+what's the volume | vol_query
+how loud is it | vol_query
+mute my mic | mic_mute
+unmute the microphone | mic_unmute
+
+# --- brightness
+brightness up | bright_up
+make the screen brighter | bright_up
+turn the brightness up a little | bright_up
+it's too dark | bright_up
+dim the screen | bright_down
+make the screen darker | bright_down
+turn down the brightness | bright_down
+set brightness to sixty | bright_set
+brightness eighty percent | bright_set
+full brightness | bright_max
+turn on night light | night_on
+turn off night light | night_off
+switch to dark mode | dark
+light mode please | light
+
+# --- media
+play | play
+pause | pause
+pause the music | pause
+stop the music | pause
+resume the song | play
+next song | next_track
+skip this song | next_track
+skip | next_track
+previous song | prev_track
+go back a song | prev_track
+play that again | restart_track
+what's playing | now_playing
+what song is this | now_playing
+shuffle on | shuffle_on
+shuffle the songs | shuffle_on
+turn off shuffle | shuffle_off
+repeat this song | repeat_on
+put it on repeat | repeat_on
+stop repeating | repeat_off
+play arijit singh on youtube music | youtube_music
+play despacito on youtube | youtube
+play some lofi | youtube_music
+put on some jazz | youtube_music
+play songs by arijit singh | youtube_music
+i want to listen to coldplay | youtube_music
+stop the music in twenty minutes | sleep_music
+set a sleep timer for thirty minutes | sleep_music
+lock the screen in ten minutes | sleep_lock
+cancel the sleep timer | sleep_cancel
+
+# --- network and devices
+turn on wifi | wifi_on
+switch off the wifi | wifi_off
+disable wifi | wifi_off
+am i online | online
+am i connected to the internet | online
+what's my ip address | ip
+which wifi am i on | network_name
+turn on bluetooth | bt_on
+turn bluetooth off | bt_off
+is bluetooth on | bt_query
+airplane mode on | airplane_on
+turn off airplane mode | airplane_off
+do not disturb on | dnd_on
+turn off do not disturb | dnd_off
+show my notifications | notif_show
+do i have any notifications | notif_show
+clear all notifications | notif_clear
+dismiss my notifications | notif_clear
+
+# --- system info
+how much battery do i have | battery
+what's my battery level | battery
+how much battery is left | battery
+how much memory is being used | ram
+what's the cpu usage | cpu
+how hot is the laptop | temp
+what's the temperature of the cpu | temp
+how much disk space do i have | disk
+how much free space is left | free_space
+how long has the computer been on | uptime
+what's using the most cpu | top_cpu
+what's eating my memory | top_mem
+what version of fedora am i running | sysinfo
+which kernel am i on | sysinfo
+system info | sysinfo
+are there any updates | updates
+check for updates | updates
+empty the trash | empty_trash
+
+# --- power and session
+lock the screen | lock
+lock my computer | lock
+lock it | lock
+turn off the screen | screen_off
+put the computer to sleep | suspend
+keep the screen awake | awake_on
+let the screen sleep again | awake_off
+power saver mode | power_mode
+switch to performance mode | power_mode
+what power mode am i in | power_query
+fan quiet | fan_mode
+set the fans to full speed | fan_mode
+
+# --- time, dates, timers
+what time is it | time
+what's the time | time
+tell me the time | time
+what's the date | date
+what day is it today | date
+what time is it in tokyo | time_in
+time in new york | time_in
+what's the time in london | time_in
+set a timer for five minutes | timer
+five minute timer | timer
+start a ten minute timer | timer
+how much time is left on the timer | timer_left
+cancel the timer | timer_cancel
+remind me in ten minutes to drink water | remind
+remind me to call mom in an hour | remind
+wake me up at seven am | alarm
+set an alarm for six thirty | alarm
+start a stopwatch | stopwatch_start
+stop the stopwatch | stopwatch_stop
+how many days until christmas | days_until
+
+# --- answers and helpers
+what's the weather | weather
+how's the weather today | weather
+what's the weather in mumbai | weather_in
+is it going to be hot in mumbai | weather_in
+will it rain in pune | weather_in
+what is twelve times eight | calc
+what's two hundred divided by four | calc
+convert ten miles to kilometers | convert
+how many grams in a pound | convert
+flip a coin | coin
+heads or tails | coin
+roll a dice | dice
+roll two dice | dice
+pick a number between one and fifty | random_number
+tell me a joke | joke
+make me laugh | joke
+spell necessary | spell
+
+# --- notes and files
+take a note buy milk | note
+note that the meeting is at five | note
+read my notes | read_notes
+open my notes | open_notes
+open my downloads | open_folder
+show me my pictures folder | open_folder
+i want to see what's in my downloads | open_folder
+what's in my documents | open_folder
+open the latest download | latest_download
+show me my last screenshot | latest_screenshot
+show recent files | recent_files
+
+# --- screenshots, typing, keys
+take a screenshot | shot_full
+screenshot this window | shot_window
+grab a part of the screen | shot_area
+copy | copy
+paste | paste
+select all | select_all
+undo | undo
+redo | redo
+save | save
+press enter | keys
+bookmark this page | bookmark
+print this | print_page
+open a new tab | new_tab
+close this tab | close_tab
+reopen the last tab | reopen_tab
+go back a page | page_back
+refresh the page | reload
+zoom in | zoom_in
+scroll down | scroll_down
+open a private window | private_window
+go to the address bar | address_bar
+show my browsing history | history
+search for cheap flights to goa | search
+
+# --- joined and polite
+please open files and then take a screenshot | open_app, shot_full
+mute the sound plus lock the screen | mute, lock
+turn the brightness up a little bit please and also mute the sound | bright_up, mute
+first open files then go to workspace two and finally lock the screen | open_app, goto_ws, lock
+could you please turn the volume down a bit | vol_down
+would you mind closing this window | close_window
+let's take a screenshot | shot_full
+i want to take a screenshot | shot_full
+go ahead and lock the screen | lock
+do me a favor and mute the sound | mute
+can you also open brave | open_app
+okay now pause the music | pause
+maybe turn the volume up a bit | vol_up
+fedora open files fedora go to workspace three | open_app, goto_ws
+open files thanks | open_app
+
+# --- chatter: nothing should happen
+i was talking to my friend yesterday | -
+the movie was really good | -
+yeah i know right | -
+she said she would come later | -
+how much battery do i have left please | battery
+how long will my battery last | battery
+random number between ten and twenty | random_number
+
+# --- from the voice test on 16 Dec
+cpu usage by apps | top_cpu
+what is the cpu | cpu
+what's my memory usage by app | top_mem
+power off in two minutes | sleep_power
+shut down the laptop in thirty minutes | sleep_power
+cancel the shutdown | sleep_cancel
+open games folder | open_any_folder
+open the games folder on the hard drive | open_any_folder
+open my downloads folder | open_folder
+set the volume | -
+cancel the shutdown | sleep_cancel
+don't shut down | sleep_cancel
+keep the laptop on | sleep_cancel
+fan mode | fan_status
+open flipkart on my browser | site
+open amazon | site
+go to amazon dot com | site
+open the games folder and hard drive | open_any_folder
+open brave on workspace one | open_on_ws
+close the current app | close_this_app
+turn on caffeine mode | awake_on
+show notifications | notif_show
+close my notifications | notif_hide
+clear my notifications | notif_clear
+turn on notifications | dnd_off

@@ -1,0 +1,28 @@
+# Fedora voice assistant settings. Restart after editing:
+#   systemctl --user restart fedora-assistant
+
+model = "vosk-model-small-en-us-0.15"   # speech model in ~/.local/share/fedora-assistant/models
+mode = "auto"              # auto = wake word on AC, push-to-talk on battery | wake | ptt | off
+wake_confidence = 0.6     # raise if it wakes up by itself, lower if it misses "Fedora"
+command_seconds = 6.0      # time to say a command after "Fedora"
+follow_up_seconds = 4.0    # keep listening after a command, no wake word needed
+silence_seconds = 4.0
+answer_seconds = 10.0       # how long answers (cpu usage, battery, weather…) stay on screen      # while you talk it keeps listening; stops after this much quiet
+duck_volume = 0.3          # other audio drops to this while listening (0 = don't)
+speak = "answers"          # answers | always | never
+chimes = true
+voice = "en_US-lessac-medium"
+whisper = true             # dictation, search, reminders, and a second try when unsure
+whisper_model = "base.en"
+confirm_seconds = 6.0
+power_countdown = 3
+dry_run_power = false
+step_volume = 5
+step_brightness = 10
+search_url = "https://www.google.com/search?q={}"
+
+# Smart mode (offline language model for sentences no phrasing fits).
+# Turn on/off by voice ("turn off smart mode" frees its memory) or: fedora-ctl brain off
+brain_model = ""           # full path to a .gguf, or a file name in ~/.local/share/fedora-assistant/models/
+brain_server = ""          # full path to llama-server ("" = the installed llama-cpp)
+brain_threads = 0          # 0 = automatic

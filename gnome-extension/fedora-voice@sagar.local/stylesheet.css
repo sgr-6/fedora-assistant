@@ -1,0 +1,30 @@
+/* Raw black and white, square corners, like the Hyprland bar. */
+.fedora-voice-box {
+    background-color: #000;
+    border: 1px solid #fff;
+    border-radius: 0;
+    padding: 7px 14px;
+    spacing: 10px;
+    font-family: "JetBrains Mono", monospace;
+    font-weight: bold;
+    font-size: 13px;
+    color: #fff;
+}
+.fedora-voice-box.dim { border-color: #3a3a3a; }
+.fedora-voice-label { color: #fff; }
+.fedora-voice-state { color: #fff; min-width: 12px; }
+.fedora-voice-meter { spacing: 2px; }
+.fedora-voice-bar { background-color: #fff; width: 3px; border-radius: 0; }
+.fedora-voice-bar.off { background-color: #3a3a3a; }
+
+.fedora-voice-help {
+    background-color: #000;
+    border: 1px solid #fff;
+    border-radius: 0;
+    padding: 14px 18px;
+    font-family: "JetBrains Mono", monospace;
+    font-size: 12px;
+    color: #fff;
+}
+.fedora-voice-help-title { font-weight: bold; font-size: 13px; padding-bottom: 6px; }
+.fedora-voice-help-text { color: #cfcfcf; }
