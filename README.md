@@ -1,10 +1,29 @@
-# Fedora — offline voice control for GNOME and Hyprland
+# Fedora: an offline AI voice assistant for GNOME and Hyprland
 
-> **Open source:** I built Fedora and released it under the [MIT License](LICENSE), so anyone can use it, change it and share it. It runs on Fedora Linux with GNOME or Hyprland; my full Hyprland setup is public too, in [sgr-6/dotfiles](https://github.com/sgr-6/dotfiles).
+![License: MIT](https://img.shields.io/badge/license-MIT-green) ![Python 3.12](https://img.shields.io/badge/python-3.12-blue) ![Desktops: GNOME and Hyprland](https://img.shields.io/badge/desktops-GNOME%20%7C%20Hyprland-purple) ![100% offline](https://img.shields.io/badge/runs-100%25%20offline-black)
 
-Say **“Fedora”** and a command, or press **Super+Alt+Space** and speak.
-Everything runs on this laptop's CPU: no audio or text leaves the computer.
-Nothing uses sudo.
+**Talk to your Linux desktop.** Say **"Fedora"** and a command, or press **Super+Alt+Space** and speak. Fedora understands everyday sentences and runs **200+ commands across 17 areas of the desktop**: apps and windows, workspaces, media, volume, Wi-Fi and Bluetooth, power, timers, notes, routines and more. Speech recognition, the language model and the voice all run on your own machine; no audio or text ever leaves it, and nothing uses sudo.
+
+I built Fedora from scratch with Claude Code and released it under the [MIT License](LICENSE), so anyone can use it, change it and share it. My full Hyprland setup is public too, in [sgr-6/dotfiles](https://github.com/sgr-6/dotfiles).
+
+## Highlights
+
+- **Two-stage offline speech recognition:** a Vosk grammar built from every command phrase hears the wake word and the command in one pass; Whisper (base.en, int8) takes over for dictation, search and anything Vosk isn't sure about.
+- **Smart mode with a local LLM:** Qwen2.5 1.5B on llama.cpp, listening only on 127.0.0.1, turns free-form sentences ("I can't see a thing", "do the same for chrome") into commands or answers short questions. It never runs anything itself: its answer goes through the same command parser, and power actions still ask first. One voice command frees its 1.9 GB of memory.
+- **Hybrid-graphics aware:** on laptops with an NVIDIA GPU (developed on an RTX 3050), the model deliberately runs on the CPU so the discrete GPU stays asleep and battery life holds up.
+- **Deep GNOME and Hyprland integration:** a custom GNOME Shell extension exposes a D-Bus service for window control, screenshots and typing, which GNOME on Wayland blocks for other programs. On Hyprland it drives `hyprctl`, with a Quickshell overlay and a Waybar microphone toggle.
+- **Natural conversation:** several commands in one sentence, follow-ups without the wake word, "again", "undo", "no, I meant ...", and routines such as "work mode" and "good night".
+- **Safe by design:** destructive actions ask first, power-off has a spoken countdown you can cancel, and the microphone closes whenever the screen locks.
+- **Tested:** 450+ everyday sentences scored by the parser test suite, a stress test over thousands of generated phrasings (99.9 % correct, under 1 ms each), and a replay tool that runs recordings through the real listening loop.
+
+| | |
+| --- | --- |
+| Code | About 7,500 lines of Python, a GNOME Shell extension, Quickshell and Waybar widgets |
+| Speech | Vosk (grammar recognition), Whisper base.en (int8), Piper text-to-speech |
+| Language model | Qwen2.5 1.5B through llama.cpp, local and CPU only |
+| Desktops | GNOME on Wayland, Hyprland |
+
+## Try it
 
 ```
 Fedora, open chrome and move it to workspace two
